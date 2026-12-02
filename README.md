@@ -23,7 +23,7 @@ PostgreSQL → Debezium → Kafka → DuckDB/Parquet → dbt → Airflow, runnin
 | :--- | :--- |
 | [sepetix-dbt-analytics](https://github.com/tutarzeliha-ctrl/sepetix-dbt-analytics) | dbt staging/mart models and tests on e-commerce data |
 | [ecommerce-retention-analytics](https://github.com/tutarzeliha-ctrl/ecommerce-retention-analytics) | dbt + BigQuery retention models, snapshot and CI |
-| [enterprise-data-observability](https://github.com/tutarzeliha-ctrl/enterprise-data-observability) | Airflow data quality checks, Streamlit dashboard, Slack alerts |
+| [enterprise-data-observability](https://github.com/tutarzeliha-ctrl/enterprise-data-observability) | Airflow data quality checks, Streamlit dashboard, optional Slack alerts |
 | [data-quality-airflow-pipeline](https://github.com/tutarzeliha-ctrl/data-quality-airflow-pipeline) | Medallion pipeline with Polars, DuckDB and quality gates |
 | [agentic-data-quality](https://github.com/tutarzeliha-ctrl/agentic-data-quality) | Prototype: rule-based checks with LLM explanations |
 
