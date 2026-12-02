@@ -11,8 +11,11 @@ monitored data pipelines and care about numbers people can trust.
 PostgreSQL → Debezium → Kafka → DuckDB/Parquet → dbt → Airflow, running locally in Docker.
 
 - **v1.0 CDC:** transactional consumer; replaying the topic from the start produced no duplicate rows (verified live).
-- **v1.1 Analytics:** dbt models, SCD2 snapshot, daily status history and a reconciliation test against the source.
+- **v1.1 Analytics:** dbt models, SCD2 snapshot and daily status history, reconciled with the published snapshot.
 - **v1.2 Orchestration:** Airflow freshness and connector checks; a stopped consumer and a stopped connector both raised alerts in live tests.
+- **v1.3 CI:** GitHub Actions runs 53 tests and a dbt build on every push; a deliberately broken test turned it red.
+- **v1.4 Dead letters:** a bad message is stored with its offset and error, and the stream continues.
+- **v1.5–v1.6 Slot monitoring + heartbeat:** Airflow alerts when PostgreSQL keeps too much WAL; a 60-second heartbeat released 15.6 MB on its own in about 6 minutes.
 
 ## Other projects
 
