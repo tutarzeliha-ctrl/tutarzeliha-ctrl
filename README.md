@@ -5,7 +5,16 @@ monitored data pipelines and care about numbers people can trust.
 
 🌐 [Portfolio](https://tutarzeliha-ctrl.github.io) · 💼 [LinkedIn](https://www.linkedin.com/in/zeliha-tutar/) · 📄 [CV](https://tutarzeliha-ctrl.github.io/assets/Zeliha_Tutar_CV.pdf)
 
-## Featured project
+## Featured projects
+
+**[ecom-elt-platform](https://github.com/tutarzeliha-ctrl/ecom-elt-platform)**:
+Terraform → BigQuery → dbt → GitHub Actions on Google Cloud, on the public thelook_ecommerce dataset.
+
+- **v0.1 Infrastructure:** datasets, a least-privilege dbt identity and a budget, all in Terraform; dbt-runner was denied (403) writing raw and allowed writing ci, tested with its own identity.
+- **v0.2 Load + dbt:** partitioned raw layer (the same one-month query scans 58× less) and an incremental mart; a deliberately broken incremental filter ran "OK" and only the reconciliation test failed it.
+- **v0.3 Keyless CI:** GitHub Actions authenticates through Workload Identity Federation, no service account key; every run checks that dbt-runner still cannot write raw.
+- **v0.3.1 Slim CI:** production deploy on merge; a pull request built 10 of 28 nodes, reading unchanged models from production (`--defer`).
+- **v0.4 Cost + rebuild:** measured spend 0.28% of the free tier; a 10 GiB daily query cap refused a query when set to 0; all 30 resources destroyed and rebuilt from code without edits.
 
 **[realtime-cdc-lakehouse](https://github.com/tutarzeliha-ctrl/realtime-cdc-lakehouse)**:
 PostgreSQL → Debezium → Kafka → DuckDB/Parquet → dbt → Airflow, running locally in Docker.
@@ -27,11 +36,11 @@ PostgreSQL → Debezium → Kafka → DuckDB/Parquet → dbt → Airflow, runnin
 | [data-quality-airflow-pipeline](https://github.com/tutarzeliha-ctrl/data-quality-airflow-pipeline) | Medallion pipeline with Polars, DuckDB and quality gates |
 | [agentic-data-quality](https://github.com/tutarzeliha-ctrl/agentic-data-quality) | Prototype: rule-based checks with LLM explanations |
 
-All projects are portfolio work, built locally or on free tiers and mostly on
-synthetic data. Each README lists what was tested and what was not.
+All projects are portfolio work, built locally or on free tiers, on synthetic
+or public data. Each README lists what was tested and what was not.
 
 ## Stack
 
 **Core:** SQL · Python · dbt · Airflow · BigQuery
 
-**Used in projects:** PostgreSQL · Kafka · Debezium · DuckDB · Docker · PySpark · Streamlit · GitHub Actions
+**Used in projects:** Terraform · Google Cloud · PostgreSQL · Kafka · Debezium · DuckDB · Docker · PySpark · Streamlit · GitHub Actions
