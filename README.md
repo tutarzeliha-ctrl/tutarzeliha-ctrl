@@ -7,6 +7,13 @@ monitored data pipelines and care about numbers people can trust.
 
 ## Featured projects
 
+**[ask-the-metrics](https://github.com/tutarzeliha-ctrl/ask-the-metrics)**:
+Ask e-commerce metrics in plain English. An LLM (Groq) picks from metrics defined in dbt MetricFlow; it never writes SQL, and every change is measured by an eval set.
+
+- **v0.1 Assistant:** a validator rejects unknown metrics, bad dates, unsafe filter values and categories that don't exist in the data, so "Sneakers" is refused instead of reading as zero sales.
+- **v0.1 Eval:** 25 questions in 13 categories; gpt-oss-120b and gpt-oss-20b both 25/25. A ranking rule fixed one failure and broke an older question; the outdated expectation was fixed and the question was not reworded.
+- **v0.1 Safety + CI:** hidden instructions are ignored and flagged, scored on every question (0 false alarms); CI runs offline tests and checks the eval set itself, with no API keys.
+
 **[ecom-elt-platform](https://github.com/tutarzeliha-ctrl/ecom-elt-platform)**:
 Terraform → BigQuery → dbt → GitHub Actions on Google Cloud, on the public thelook_ecommerce dataset.
 
@@ -15,6 +22,7 @@ Terraform → BigQuery → dbt → GitHub Actions on Google Cloud, on the public
 - **v0.3 Keyless CI:** GitHub Actions authenticates through Workload Identity Federation, no service account key; every run checks that dbt-runner still cannot write raw.
 - **v0.3.1 Slim CI:** production deploy on merge; a pull request built 10 of 28 nodes, reading unchanged models from production (`--defer`).
 - **v0.4 Cost + rebuild:** measured spend 0.28% of the free tier; a 10 GiB daily query cap refused a query when set to 0; all 30 resources destroyed and rebuilt from code without edits.
+- **v0.5 Metric layer:** six metrics defined once in MetricFlow; net revenue, gross revenue and orders matched independent SQL for 2019–2026 (24 of 24 values); CI compiles every metric, because validation alone passed a misspelled dimension.
 
 **[realtime-cdc-lakehouse](https://github.com/tutarzeliha-ctrl/realtime-cdc-lakehouse)**:
 PostgreSQL → Debezium → Kafka → DuckDB/Parquet → dbt → Airflow, running locally in Docker.
@@ -43,4 +51,4 @@ or public data. Each README lists what was tested and what was not.
 
 **Core:** SQL · Python · dbt · Airflow · BigQuery
 
-**Used in projects:** Terraform · Google Cloud · PostgreSQL · Kafka · Debezium · DuckDB · Docker · PySpark · Streamlit · GitHub Actions
+**Used in projects:** Terraform · Google Cloud · MetricFlow · Groq (LLM) · PostgreSQL · Kafka · Debezium · DuckDB · Docker · PySpark · Streamlit · GitHub Actions
