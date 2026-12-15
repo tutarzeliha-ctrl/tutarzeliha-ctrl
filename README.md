@@ -11,8 +11,9 @@ monitored data pipelines and care about numbers people can trust.
 Ask e-commerce metrics in plain English. An LLM (Groq) picks from metrics defined in dbt MetricFlow; it never writes SQL, and every change is measured by an eval set.
 
 - **v0.1 Assistant:** a validator rejects unknown metrics, bad dates, unsafe filter values and categories that don't exist in the data, so "Sneakers" is refused instead of reading as zero sales.
-- **v0.1 Eval:** 25 questions in 13 categories; gpt-oss-120b and gpt-oss-20b both 25/25. A ranking rule fixed one failure and broke an older question; the outdated expectation was fixed and the question was not reworded.
 - **v0.1 Safety + CI:** hidden instructions are ignored and flagged, scored on every question (0 false alarms); CI runs offline tests and checks the eval set itself, with no API keys.
+- **v0.2 Rules file:** metric definitions, default filters and prohibitions live in one `METRICS_CONTEXT.md` that the model reads on every question; 30 questions, both models 30/30.
+- **v0.3 Rankings:** top-N questions answered by MetricFlow ordering, not by the model; ties at the cut are reported instead of silently dropped; a comparison default rule and retries on invalid JSON; 35 questions, gpt-oss-120b and gpt-oss-20b both 35/35.
 
 **[ecom-elt-platform](https://github.com/tutarzeliha-ctrl/ecom-elt-platform)**:
 Terraform → BigQuery → dbt → GitHub Actions on Google Cloud, on the public thelook_ecommerce dataset.
@@ -33,6 +34,10 @@ PostgreSQL → Debezium → Kafka → DuckDB/Parquet → dbt → Airflow, runnin
 - **v1.3 CI:** GitHub Actions runs 53 tests and a dbt build on every push; a deliberately broken test turned it red.
 - **v1.4 Dead letters:** a bad message is stored with its offset and error, and the stream continues.
 - **v1.5–v1.6 Slot monitoring + heartbeat:** Airflow alerts when PostgreSQL keeps too much WAL; a 60-second heartbeat released 15.6 MB on its own in about 6 minutes.
+- **v2.0.1 Baseline:** profiled before optimising; throughput fell from 45.0 to 24.6 msg/s as the table grew, and the bottleneck moved from DuckDB writes to the Parquet export.
+- **v2.0.2 Micro-batching:** one transaction, export and commit per batch; 6.5× throughput at batch 100 (8.6× at 500), paid for with higher latency (p50 0.7 s → 1.7 s), measured and documented.
+- **v2.0.3 Backpressure:** at 100 rows/s for 60 s the backlog stayed in Kafka (max lag 150 vs 1,844 one at a time) and consumer memory stayed at 47–53 MB; 6,000/6,000 rows verified.
+- **v2.0.4 Crash recovery:** forced crashes at four points in the commit path, each predicted and passed; random process kills ended with 6,000/6,000 rows, no loss, no duplicates.
 
 ## Other projects
 
@@ -40,7 +45,6 @@ PostgreSQL → Debezium → Kafka → DuckDB/Parquet → dbt → Airflow, runnin
 | :--- | :--- |
 | [sepetix-dbt-analytics](https://github.com/tutarzeliha-ctrl/sepetix-dbt-analytics) | dbt staging/mart models and tests on e-commerce data |
 | [ecommerce-retention-analytics](https://github.com/tutarzeliha-ctrl/ecommerce-retention-analytics) | dbt + BigQuery retention models, snapshot and CI |
-| [enterprise-data-observability](https://github.com/tutarzeliha-ctrl/enterprise-data-observability) | Airflow data quality checks, Streamlit dashboard, optional Slack alerts |
 | [data-quality-airflow-pipeline](https://github.com/tutarzeliha-ctrl/data-quality-airflow-pipeline) | Medallion pipeline with Polars, DuckDB and quality gates |
 | [agentic-data-quality](https://github.com/tutarzeliha-ctrl/agentic-data-quality) | Prototype: rule-based checks with LLM explanations |
 
