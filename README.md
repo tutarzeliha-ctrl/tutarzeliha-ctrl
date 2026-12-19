@@ -16,7 +16,7 @@ Ask e-commerce metrics in plain English. An LLM (Groq) picks from metrics define
 - **v0.3 Rankings:** top-N questions answered by MetricFlow ordering, not by the model; ties at the cut are reported instead of silently dropped; a comparison default rule and retries on invalid JSON; 35 questions, gpt-oss-120b and gpt-oss-20b both 35/35.
 
 **[ecom-elt-platform](https://github.com/tutarzeliha-ctrl/ecom-elt-platform)**:
-Terraform → BigQuery → dbt → GitHub Actions on Google Cloud, on the public thelook_ecommerce dataset.
+Terraform → BigQuery → dbt → GitHub Actions on Google Cloud, on the public thelook_ecommerce dataset, with a Power BI report and a Databricks port reconciled against it.
 
 - **v0.1 Infrastructure:** datasets, a least-privilege dbt identity and a budget, all in Terraform; dbt-runner was denied (403) writing raw and allowed writing ci, tested with its own identity.
 - **v0.2 Load + dbt:** partitioned raw layer (the same one-month query scans 58× less) and an incremental mart; a deliberately broken incremental filter ran "OK" and only the reconciliation test failed it.
@@ -24,6 +24,8 @@ Terraform → BigQuery → dbt → GitHub Actions on Google Cloud, on the public
 - **v0.3.1 Slim CI:** production deploy on merge; a pull request built 10 of 28 nodes, reading unchanged models from production (`--defer`).
 - **v0.4 Cost + rebuild:** measured spend 0.28% of the free tier; a 10 GiB daily query cap refused a query when set to 0; all 30 resources destroyed and rebuilt from code without edits.
 - **v0.5 Metric layer:** six metrics defined once in MetricFlow; net revenue, gross revenue and orders matched independent SQL for 2019–2026 (24 of 24 values); CI compiles every metric, because validation alone passed a misspelled dimension.
+- **v0.6 Power BI:** a one-page dashboard on the mart whose DAX measures repeat the metric layer's status rules; 6 of 6 values match BigQuery SQL.
+- **v0.7 Databricks port:** the same raw data as Delta tables in bronze / silver / gold; 4 of 4 row counts and 6 of 6 values match BigQuery; an idempotent `MERGE` (181,018 rows, then 0 on re-runs), a `CHECK` constraint that rejects unknown statuses, and a recovery drill where a deleted 18,047 rows left net revenue unchanged and `RESTORE` brought every value back.
 
 **[realtime-cdc-lakehouse](https://github.com/tutarzeliha-ctrl/realtime-cdc-lakehouse)**:
 PostgreSQL → Debezium → Kafka → DuckDB/Parquet → dbt → Airflow, running locally in Docker.
@@ -55,4 +57,4 @@ or public data. Each README lists what was tested and what was not.
 
 **Core:** SQL · Python · dbt · Airflow · BigQuery
 
-**Used in projects:** Terraform · Google Cloud · MetricFlow · Groq (LLM) · PostgreSQL · Kafka · Debezium · DuckDB · Docker · PySpark · Streamlit · GitHub Actions
+**Used in projects:** Terraform · Google Cloud · MetricFlow · Databricks / Delta Lake · Power BI (DAX) · Groq (LLM) · PostgreSQL · Kafka · Debezium · DuckDB · Docker · PySpark · Streamlit · GitHub Actions
