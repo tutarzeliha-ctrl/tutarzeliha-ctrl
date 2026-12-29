@@ -14,10 +14,10 @@ Ask e-commerce metrics in plain English. An LLM (Groq) picks from metrics define
 - **v0.1 Safety + CI:** hidden instructions are ignored and flagged, scored on every question (0 false alarms); CI runs offline tests and checks the eval set itself, with no API keys.
 - **v0.2 Rules file:** metric definitions, default filters and prohibitions live in one `METRICS_CONTEXT.md` that the model reads on every question; 30 questions, both models 30/30.
 - **v0.3 Rankings:** top-N questions answered by MetricFlow ordering, not by the model; ties at the cut are reported instead of silently dropped; a comparison default rule and retries on invalid JSON; 35 questions, gpt-oss-120b and gpt-oss-20b both 35/35.
-- **v0.4 Evaluation harness (in progress):** 35/35 was measured on the questions the prompt was tuned on, so the set grew to 102 with a 32-question holdout that is never used for tuning. Every run logs tokens, latency and cost to MLflow. First 70-question runs: gpt-oss-120b 70/70, gpt-oss-20b 67/70; the confidence intervals overlap, so repeats come before any claim that one model is better.
+- **v0.4 Evaluation harness:** 35/35 was measured on the questions the prompt was tuned on, so the set grew to 102 with a 32-question holdout that is never used for tuning. Every run logs tokens, latency and cost to MLflow. gpt-oss-120b scored 70/70 on two dev runs and 32/32 on the holdout; gpt-oss-20b missed the ignored-instruction flag on the same two questions in all three runs, so 120b stays the default at about 2.7× the cost.
 
 **[ecom-elt-platform](https://github.com/tutarzeliha-ctrl/ecom-elt-platform)**:
-Terraform → BigQuery → dbt → GitHub Actions on Google Cloud, on the public thelook_ecommerce dataset, with a Power BI report and a Databricks port reconciled against it, and a model served with FastAPI and tracked in MLflow.
+Terraform → BigQuery → dbt → GitHub Actions on Google Cloud, on the public thelook_ecommerce dataset, with a Power BI report and a Databricks port reconciled against it, a model served with FastAPI and tracked in MLflow, and the same least-privilege setup on Azure.
 
 - **v0.1 Infrastructure:** datasets, a least-privilege dbt identity and a budget, all in Terraform; dbt-runner was denied (403) writing raw and allowed writing ci, tested with its own identity.
 - **v0.2 Load + dbt:** partitioned raw layer (the same one-month query scans 58× less) and an incremental mart; a deliberately broken incremental filter ran "OK" and only the reconciliation test failed it.
@@ -29,6 +29,8 @@ Terraform → BigQuery → dbt → GitHub Actions on Google Cloud, on the public
 - **v0.5.2 Databricks port:** the same raw data as Delta tables in bronze / silver / gold; 4 of 4 row counts and 6 of 6 values match BigQuery; an idempotent `MERGE` (181,018 rows, then 0 on re-runs), a `CHECK` constraint that rejects unknown statuses, and a recovery drill where a deleted 18,047 rows left net revenue unchanged and `RESTORE` brought every value back.
 - **v0.6 Model serving:** a baseline return model served with FastAPI in a non-root Docker image (p95 8 ms locally); 9 API tests and a container smoke test run in CI on every pull request.
 - **v0.7 MLflow:** training runs tracked and the best one registered; moving the `champion` alias changed the served model with no code change.
+- **v0.8 Azure:** ADLS Gen2, Key Vault and a managed identity in Terraform; the identity can write to one container and read one secret, and tests run as that identity were refused listing the other container and reading the other secret (`ForbiddenByRbac`). Destroyed and rebuilt from code with the same four results.
+- **v0.8.1 Keyless CI on Azure:** GitHub Actions signs in as the app's identity with OIDC, no stored secret, and checks 2 allowed and 2 refused actions on every change to main. The first two runs failed for real reasons (an OIDC subject that carries owner and repo IDs, and GitHub's `bash -e` ending the step on an expected refusal); both are fixed and documented.
 
 **[realtime-cdc-lakehouse](https://github.com/tutarzeliha-ctrl/realtime-cdc-lakehouse)**:
 PostgreSQL → Debezium → Kafka → DuckDB/Parquet → dbt → Airflow, running locally in Docker.
@@ -60,4 +62,4 @@ or public data. Each README lists what was tested and what was not.
 
 **Core:** SQL · Python · dbt · Airflow · BigQuery
 
-**Used in projects:** Terraform · Google Cloud · MetricFlow · Databricks / Delta Lake · Power BI (DAX) · FastAPI · MLflow · Groq (LLM) · PostgreSQL · Kafka · Debezium · DuckDB · Docker · PySpark · Streamlit · GitHub Actions
+**Used in projects:** Terraform · Google Cloud · Azure · MetricFlow · Databricks / Delta Lake · Power BI (DAX) · FastAPI · MLflow · Groq (LLM) · PostgreSQL · Kafka · Debezium · DuckDB · Docker · PySpark · Streamlit · GitHub Actions
