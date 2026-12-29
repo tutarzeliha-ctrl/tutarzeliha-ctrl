@@ -45,6 +45,7 @@ PostgreSQL → Debezium → Kafka → DuckDB/Parquet → dbt → Airflow, runnin
 - **v2.0.2 Micro-batching:** one transaction, export and commit per batch; 6.5× throughput at batch 100 (8.6× at 500), paid for with higher latency (p50 0.7 s → 1.7 s), measured and documented.
 - **v2.0.3 Backpressure:** at 100 rows/s for 60 s the backlog stayed in Kafka (max lag 150 vs 1,844 one at a time) and consumer memory stayed at 47–53 MB; 6,000/6,000 rows verified.
 - **v2.0.4 Crash recovery:** forced crashes at four points in the commit path, each predicted and passed; random process kills ended with 6,000/6,000 rows, no loss, no duplicates.
+- **Maintenance (Dec 2026):** a test with the same order changed twice in one batch reproduced an internal error in DuckDB 0.10.0; DuckDB 2.0.1 passes it and the full suite (103 tests). CI also runs `ruff check` and `ruff format --check`.
 
 ## Other projects
 
