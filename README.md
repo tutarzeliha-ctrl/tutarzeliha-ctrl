@@ -33,7 +33,7 @@ Terraform → BigQuery → dbt → GitHub Actions on Google Cloud, on the public
 - **v0.8.1 Keyless CI on Azure:** GitHub Actions signs in as the app's identity with OIDC, no stored secret, and checks 2 allowed and 2 refused actions on every change to main. The first two runs failed for real reasons (an OIDC subject that carries owner and repo IDs, and GitHub's `bash -e` ending the step on an expected refusal); both are fixed and documented.
 
 **[realtime-cdc-lakehouse](https://github.com/tutarzeliha-ctrl/realtime-cdc-lakehouse)**:
-PostgreSQL → Debezium → Kafka → DuckDB/Parquet → dbt → Airflow, running locally in Docker.
+PostgreSQL → Debezium → Kafka → DuckDB/Parquet → dbt → Airflow, running locally in Docker; since v2.1 the same topic also feeds ClickHouse.
 
 - **v1.0 CDC:** transactional consumer; replaying the topic from the start produced no duplicate rows (verified live).
 - **v1.1 Analytics:** dbt models, SCD2 snapshot and daily status history, reconciled with the published snapshot.
@@ -46,6 +46,7 @@ PostgreSQL → Debezium → Kafka → DuckDB/Parquet → dbt → Airflow, runnin
 - **v2.0.3 Backpressure:** at 100 rows/s for 60 s the backlog stayed in Kafka (max lag 150 vs 1,844 one at a time) and consumer memory stayed at 47–53 MB; 6,000/6,000 rows verified.
 - **v2.0.4 Crash recovery:** forced crashes at four points in the commit path, each predicted and passed; random process kills ended with 6,000/6,000 rows, no loss, no duplicates.
 - **Maintenance (Dec 2026):** a test with the same order changed twice in one batch reproduced an internal error in DuckDB 0.10.0; DuckDB 2.0.1 passes it and the full suite (103 tests). CI also runs `ruff check` and `ruff format --check`.
+- **v2.1 ClickHouse:** a `ReplacingMergeTree` versioned by Kafka offset, with delete flags, fed by a Kafka engine table; missing orders backfilled from the Parquet snapshot at version 0 (a second run added nothing); reconciled against PostgreSQL with a full outer join: 7 of 7 orders, no differences. Not yet read by dbt or Airflow.
 
 ## Other projects
 
@@ -63,4 +64,4 @@ or public data. Each README lists what was tested and what was not.
 
 **Core:** SQL · Python · dbt · Airflow · BigQuery
 
-**Used in projects:** Terraform · Google Cloud · Azure · MetricFlow · Databricks / Delta Lake · Power BI (DAX) · FastAPI · MLflow · Groq (LLM) · PostgreSQL · Kafka · Debezium · DuckDB · Docker · PySpark · Streamlit · GitHub Actions
+**Used in projects:** Terraform · Google Cloud · Azure · MetricFlow · Databricks / Delta Lake · Power BI (DAX) · FastAPI · MLflow · Groq (LLM) · PostgreSQL · Kafka · Debezium · DuckDB · ClickHouse · Docker · PySpark · Streamlit · GitHub Actions
